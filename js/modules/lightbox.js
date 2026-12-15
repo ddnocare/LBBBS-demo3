@@ -1,5 +1,5 @@
 // 产品灯箱：对齐原站 8 个交互点（手牌扇形 / 圆点 / 键盘 / 触摸）
-import { $, $$, on, delegate } from '../core/dom.js';
+import { $, $$, on, delegate, trapFocus } from '../core/dom.js';
 import { name, type, category, materials, desc, img, altImg, gallery } from '../data/catalog.js';
 import { t } from '../core/i18n.js';
 
@@ -74,6 +74,7 @@ export function initLightbox() {
   on(document, 'keydown', e => {
     if (lb.hidden) return;
     if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { trapFocus(lb, e); return; }
     if (e.key === 'ArrowLeft') move(-1);
     if (e.key === 'ArrowRight') move(1);
   });

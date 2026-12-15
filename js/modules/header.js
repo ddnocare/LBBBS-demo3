@@ -93,6 +93,7 @@ export function initHeader() {
     header.style.setProperty('--mega-gap', gap + 'px');
   };
   let lastY = window.scrollY;
+  let wasDesktop = isDesktop();
   const onScroll = () => {
     const y = window.scrollY;
     header.classList.toggle('scrolled', y > 60);
@@ -105,7 +106,15 @@ export function initHeader() {
     lastY = y; syncGap();
   };
   on(window, 'scroll', onScroll, { passive: true });
-  on(window, 'resize', () => { if (isDesktop()) closeMenu(); syncGap(); });
+  on(window, 'resize', () => {
+    const desktop = isDesktop();
+    if (desktop !== wasDesktop) {
+      closeMenu();
+      header.classList.remove('home-nav-hidden');
+      wasDesktop = desktop;
+    }
+    syncGap();
+  });
   on(document, 'keydown', e => {
     if (e.key === 'Escape') { closeMenu(); window.__pzCloseMega(); }
   });

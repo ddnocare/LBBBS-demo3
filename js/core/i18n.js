@@ -63,7 +63,7 @@ const PAIRS = [
   // 无障碍标签
   ['Open menu', '打开菜单'], ['Close menu', '关闭菜单'], ['Search', '搜索'],
   ['Main navigation', '主导航'], ['Close search', '关闭搜索'],
-  ['Previous', '上一个'], ['Next', '下一个'], ['Scroll down', '向下滚动'], ['Back to top', '返回顶部'],
+  ['Previous', '上一个'], ['Next', '下一个'], ['Scroll down', '向下滚动'], ['Back to top', '返回顶部'], ['WhatsApp / WeChat', 'WhatsApp / 微信'],
   ['Previous products', '上一组产品'], ['Next products', '下一组产品'],
   ['Expand submenu', '展开子菜单'],
   // 导航 / 分类
@@ -89,6 +89,10 @@ const PAIRS = [
   ['POPULAR SEARCHES', '热门搜索'], ['Suggested for you', '为你推荐'],
   // 首页主标题眉题
   ['CURATED HOME COLLECTION', '精选家居系列'],
+  ['YIFAN home', '意梵国际家居 · YIFAN 首页'],
+  ['YIFAN curated home collection living room', '意梵国际家居 curated home collection living room'],
+  ['From one piece of furniture,', '从一件家具，'], ['to a complete home.', '到一个完整的家。'],
+  ['Furniture, woodwork, stone and soft furnishings, selected within one coherent spatial language.', '家具、木作、石材与软装搭配，在同一套空间逻辑里完成选择。'],
   // 首页 Journal 区块
   ['Journal · Product News · Oct 13, 2026', '生活志 · 新品速递 · 2026年10月13日'],
   ['Oct 13, 2026', '2026年10月13日'], ['Sep 28, 2026', '2026年9月28日'], ['Sep 06, 2026', '2026年9月6日'],
@@ -286,7 +290,12 @@ const NODES = 'a, button, span, h1, h2, h3, h4, p, summary, label, dt, dd, stron
 function translateNodes(root) {
   const all = root.matches?.(NODES) ? [root, ...root.querySelectorAll(NODES)] : root.querySelectorAll(NODES);
   all.forEach(n => {
-    if (n.children.length || n.hasAttribute('data-i18n') || n.hasAttribute('data-i18n-skip') ||
+    if (n.hasAttribute('data-i18n')) {
+      const v = t(n.dataset.i18n);
+      if (typeof v === 'string') n.textContent = v;
+      return;
+    }
+    if (n.children.length || n.hasAttribute('data-i18n-skip') ||
         n.hasAttribute('data-cart-count') || n.getAttribute('aria-live') === 'polite') return;
     let en = ORIGINAL.get(n);
     if (en == null) {

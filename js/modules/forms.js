@@ -1,5 +1,5 @@
 // 表单：询盘弹窗（对齐原站 6 点）/ Web3Forms / 订阅 / 联系
-import { $, $$, on, esc } from '../core/dom.js';
+import { $, $$, on, esc, trapFocus } from '../core/dom.js';
 import { addMessage, addSub } from '../core/store.js';
 import { toast } from './toast.js';
 import { t, fmt, retranslate } from '../core/i18n.js';
@@ -88,7 +88,12 @@ export function initInquire() {
       clearTimeout(closeTimer);
       closeTimer = setTimeout(() => { closeTimer = null; close(); }, 2200);
     });
-    on(document, 'keydown', e => { if (e.key === 'Escape' && overlay && !overlay.hidden) close(); });
+    on(document, 'keydown', e => {
+      const visible = overlay && !overlay.hidden && overlay.classList.contains('show');
+      if (!visible) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      trapFocus(overlay, e);
+    });
   };
   const open = (p = '') => {
     if (!overlay) build();

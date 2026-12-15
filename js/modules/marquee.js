@@ -7,20 +7,26 @@ export function initMarquee() {
   if (!track || !box || !PRODUCTS.length) return;
 
   const items = dailyShuffle(PRODUCTS.filter(p => ['living', 'dining', 'bedroom', 'study'].includes(p.cat)));
-  const one = items.map((p, i) => `<a class="product-card" href="#/product/${p.cat}/${p.slug}" data-cat="${p.cat}" data-slug="${p.slug}" data-mi="${i}" aria-label="${esc(name(p))} ${esc(type(p))}">
+  const cardsHtml = () => items.map((p, i) => `<a class="product-card" href="#/product/${p.cat}/${p.slug}" data-cat="${p.cat}" data-slug="${p.slug}" data-mi="${i}" aria-label="${esc(name(p))} ${esc(type(p))}">
     <div class="product-card-img">
       <img src="${img(p)}" alt="${esc(name(p))}" loading="lazy">
       <img class="product-card-alt" src="${altImg(p)}" alt="" loading="lazy">
     </div>
     <div class="product-card-body"><h3>${esc(name(p))} | ${esc(type(p))}</h3><span class="product-card-type">${esc(category(p))}</span></div>
   </a>`).join('');
-  track.innerHTML = one + one;   // 两份拼接，半程回绕
+  track.innerHTML = cardsHtml() + cardsHtml();   // 两份拼接，半程回绕
 
   let half = 0;
   const measure = () => { half = track.scrollWidth / 2; };
   requestAnimationFrame(measure);
   on(window, 'resize', measure);
   on(window, 'load', measure);
+  window.addEventListener('i18n:change', () => {
+    const pos = half ? box.scrollLeft / (half * 2) : 0.5;
+    track.innerHTML = cardsHtml() + cardsHtml();
+    half = 0;
+    requestAnimationFrame(() => { measure(); box.scrollLeft = pos * half * 2; });
+  });
 
   // 回绕：> half 减 half，<=0 加 half（用 > 而非 >=，修 prev 失灵）
   on(box, 'scroll', () => {

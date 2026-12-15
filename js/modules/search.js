@@ -16,6 +16,7 @@ export function initSearch() {
   let index = [];
   const buildIndex = () => {
     index = PRODUCTS.map(p => ({
+      cat: p.cat,
       url: `#/product/${p.cat}/${p.slug}`,
       img: img(p),
       name: name(p), type: type(p), space: category(p),
@@ -39,11 +40,11 @@ export function initSearch() {
     let list, heading;
     if (!q) {
       heading = t('suggested');
-      list = dailyShuffle(PRODUCTS.filter(p => ['living', 'dining', 'bedroom', 'study'].includes(p.cat)))
-        .reduce((acc, p) => {
-          const g = acc.find(x => x.cat === p.cat);
-          if (g && g.items.length < 4) g.items.push(p);
-          else if (!g) acc.push({ cat: p.cat, items: [p] });
+      list = dailyShuffle(index.filter(it => ['living', 'dining', 'bedroom', 'study'].includes(it.cat)))
+        .reduce((acc, it) => {
+          const g = acc.find(x => x.cat === it.cat);
+          if (g && g.items.length < 4) g.items.push(it);
+          else if (!g) acc.push({ cat: it.cat, items: [it] });
           return acc;
         }, []).flatMap(g => g.items);
     } else {
@@ -54,6 +55,12 @@ export function initSearch() {
     panel.classList.toggle('searching', !!q);
     results.innerHTML = list.length ? list.slice(0, 12).map(card).join('') : `<p class="ns-empty">${t('noResults')}</p>`;
   }
+
+  window.addEventListener('i18n:change', () => {
+    buildIndex();
+    title.textContent = t('suggested');
+    if (!panel.hidden) render(input.value || '');
+  });
 
   const open = () => {
     if (window.__pzCloseMega) window.__pzCloseMega();

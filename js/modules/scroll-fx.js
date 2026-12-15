@@ -40,10 +40,11 @@ export function initScrollFX() {
     const tops = () => ids.map(id => { const el = document.getElementById(id); return el ? el.getBoundingClientRect().top + window.scrollY : 0; });
     let acc = 0, last = 0, locked = false;
     on(window, 'wheel', e => {
-      const lb = $('#lightbox'), sp = $('#navSearchPanel');
-      if (e.ctrlKey || locked || document.body.classList.contains('pv-open') ||
-          (lb && !lb.hidden) || (sp && !sp.hidden) ||
-          e.target.closest('.pz-marquee, .page-view')) return;
+      const lb = $('#lightbox'), sp = $('#navSearchPanel'), auth = $('#authModal');
+      const modalOpen = ['pv-open', 'inq-open', 'lb-open', 'nav-open', 'ck-open'].some(c => document.body.classList.contains(c)) ||
+        (lb && !lb.hidden) || (sp && !sp.hidden) || (auth && !auth.hidden);
+      if (e.ctrlKey || locked || modalOpen ||
+          e.target?.closest?.('.pz-marquee, .page-view, .inq-overlay, .ck-banner, .pz-auth-modal')) return;
       const now = performance.now();
       if (now - last > 220) acc = 0;
       acc += e.deltaY; last = now;
