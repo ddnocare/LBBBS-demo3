@@ -127,6 +127,10 @@ body { transition: opacity 0.6s ease; }
 .nav-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 90; opacity: 0; transition: opacity .3s ease; }
 .nav-backdrop.show { opacity: 1; }
 
+/* 移动端抽屉：展开按钮与滚动锁 */
+body.nav-open { overflow: hidden; }
+.mobile-subnav-toggle { display: none; }
+
 /* ============ Search panel ============ */
 .nav-search-panel { position: fixed; left: 0; right: 0; z-index: 95; background: rgba(245,244,240,0.99); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-line); padding: 2rem var(--container-gutter) 2.4rem; box-shadow: 0 20px 40px rgba(0,0,0,.06); }
 .nav-search-panel[hidden] { display: none; }
@@ -381,20 +385,48 @@ body.ck-open .pz-totop { display: none; }
   .pz-eco-point:nth-child(even) { border-left: 1px solid rgba(244,238,225,0.28); }
 }
 @media (max-width: 919px) {
+  :root { --mobile-header-h: 58px; }
+  html:has(.site-header.nav2) { scroll-padding-top: calc(var(--mobile-header-h) + env(safe-area-inset-top, 0px)); }
+  .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.nav-open .site-header { background: rgba(245,244,240,0.98) !important; }
   .nav-menu-btn { display: grid; }
-  .nav2-top { padding: 0.85rem 1.25rem; }
+  .nav2-top { position: relative; z-index: 2; min-height: calc(var(--mobile-header-h) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 1.25rem 0; }
   .nav2-right { gap: 1rem; }
   .nav2-right a.nav-journal { display: none; }
   .site-header .brand-logo { height: 32px !important; }
-  .primary-nav { position: fixed; inset: 0 0 0 auto; width: min(84vw, 360px); background: rgba(245,244,240,0.99); backdrop-filter: blur(16px); transform: translateX(100%); transition: transform .35s var(--ease); padding: 6rem 1.5rem 2rem; overflow-y: auto; box-shadow: -10px 0 40px rgba(0,0,0,.1); }
-  .primary-nav.open { transform: none; }
+
+  /* 抽屉从顶栏下方展开，高度按视口计算，避免被 header 裁成一条 */
+  .primary-nav {
+    position: fixed; inset: calc(var(--mobile-header-h) + env(safe-area-inset-top, 0px)) 0 0 auto;
+    z-index: 1; width: min(86vw, 380px); height: auto;
+    background: rgba(245,244,240,0.99); backdrop-filter: none; -webkit-backdrop-filter: none;
+    transform: translateX(102%); visibility: hidden;
+    transition: transform .35s var(--ease), visibility .35s;
+    padding: 1.1rem 1.35rem calc(env(safe-area-inset-bottom, 0px) + 2rem);
+    overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: -12px 0 40px rgba(0,0,0,.12);
+  }
+  .primary-nav.open { transform: none; visibility: visible; }
   .primary-nav > ul { flex-direction: column; gap: 0; padding: 0; }
   .primary-nav .n2 { border-bottom: 1px solid var(--color-line); }
-  .primary-nav .n2 > a { display: block; padding: 1rem 0; font-size: .9rem; }
-  .submenu.fly, .submenu.cat-panel { position: static; transform: none; display: none; min-width: 0; border: 0; background: transparent; box-shadow: none; }
-  .has-submenu.open > .submenu.fly, .has-submenu.open > .submenu.cat-panel { display: block; transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
+  .primary-nav .n2 > a { display: flex; align-items: center; min-height: 56px; padding: .85rem 2.75rem .85rem 0; font-size: .95rem; letter-spacing: .08em; }
+  .mobile-subnav-toggle {
+    display: grid; place-items: center; position: absolute; top: 50%; right: 0;
+    width: 38px; height: 38px; transform: translateY(-50%);
+    border: 1px solid var(--color-line); border-radius: 50%;
+    font-size: 1.25rem; font-weight: 300; line-height: 1; color: var(--color-ink-soft);
+  }
+  .submenu.fly, .submenu.cat-panel {
+    position: static; transform: none; display: none; min-width: 0;
+    margin: 0 -1.35rem; padding: .2rem 1.35rem .8rem 2.15rem;
+    border: 0; background: rgba(29,29,31,.025); box-shadow: none;
+    opacity: 1; visibility: visible; pointer-events: auto;
+  }
+  .has-submenu.open > .submenu.fly, .has-submenu.open > .submenu.cat-panel { display: block; transform: none; }
   .submenu.fly .fly-right, .submenu.cat-panel .fly-right { display: none; }
-  .fly-left { border-right: 0; padding: 0 0 .6rem; min-width: 0; }
+  .fly-left { border-right: 0; padding: 0; min-width: 0; }
+  .fly-left a, .fly-subs a { display: block; padding: .62rem 0; font-size: .86rem; white-space: normal; color: var(--color-ink-soft); }
+  .fly-left a:hover, .fly-left a.on, .fly-subs a:hover { color: var(--color-ink); }
   .fly-right { padding: 0 0 .6rem 1rem; min-width: 0; }
   .nsp-body { grid-template-columns: 1fr; gap: 1.6rem; }
   .nsp-left { display: none; }
@@ -690,3 +722,191 @@ body.inq-open { overflow: hidden; }
 .inq-quick a { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid var(--color-ink); padding-bottom: 3px; }
 .inq-form { max-width: none; }
 .inq-msg { min-height: 1.2em; }
+
+/* ============ 移动端整体界面优化：以下规则仅在窄屏生效 ============ */
+@media (max-width: 919px) {
+  html, body { -webkit-tap-highlight-color: transparent; }
+  body { line-height: 1.65; }
+  a, button, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .container { padding-inline: 20px; }
+  .section { padding-block: clamp(4.5rem, 15vw, 7rem); }
+
+  /* 顶栏与搜索 */
+  .nav-icon { width: 40px; height: 40px; }
+  .nav2-right { gap: .55rem; }
+  .nav2-right .nav-cart-link, .nav2-right .nav-account { width: 40px; height: 40px; justify-content: center; }
+  .nav-search-panel { max-height: calc(100dvh - var(--mobile-header-h, 58px)); overflow-y: auto; padding: 1.25rem 20px 1.75rem; }
+  .nav-search-input { font-size: 1.25rem; }
+  .nsp-close { width: 40px; height: 40px; display: grid; place-items: center; }
+
+  /* Hero */
+  .hero-content { padding-top: 5rem; padding-bottom: 5.5rem; }
+  .hero-title { font-size: clamp(2rem, 8.6vw, 2.8rem); line-height: 1.22; }
+  .hero-lede { font-size: .95rem; line-height: 1.75; }
+  .hero-actions { margin-top: 1.6rem; }
+  .hero-actions .btn { min-height: 48px; padding: .8rem 1.8rem; }
+  .hero-ig { width: 44px; height: 44px; }
+  .hero-scroll { bottom: .8rem; }
+
+  /* 产品轮播 */
+  .pz-marquee .product-card { --hlw: min(76vw, 250px); padding-bottom: calc(var(--hlw) * .24); }
+  .pz-marquee .product-card-body h3 { font-size: clamp(14px, calc(var(--hlw) * .042), 18px); line-height: 1.35; }
+  .pz-marquee .product-card-body .product-card-type { font-size: clamp(13px, calc(var(--hlw) * .045), 17px); }
+  .pz-hl-arrow { width: 40px; height: 40px; }
+  .pz-hl-arrow.prev { left: 8px; } .pz-hl-arrow.next { right: 8px; }
+
+  /* Journal / Sustainability */
+  .pz-jhome-title { font-size: clamp(2rem, 9.5vw, 2.7rem); line-height: 1.16; }
+  .pz-jhome-ex, .pz-eco-lede { font-size: .92rem; line-height: 1.75; }
+  .pz-jhome-link, .pz-eco-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 .2rem 3px; }
+  .pz-eco-inner { padding-bottom: 10.5rem; }
+  .pz-eco-point { padding: .9rem .5rem 1.1rem; }
+  .pz-eco-point h3 { font-size: .62rem; letter-spacing: .14em; }
+  .pz-eco-point p { font-size: .72rem; }
+
+  /* About */
+  .pz-letter-headline { font-size: clamp(1.7rem, 7.5vw, 2.2rem); line-height: 1.28; }
+  .pz-letter p { font-size: .92rem; line-height: 1.85; }
+  .pz-letter > p:first-of-type::first-letter { font-size: 2.8em; }
+  .pz-lead-more { min-height: 44px; align-items: center; }
+
+  /* Footer */
+  .footer-brand { padding: 3.5rem 20px calc(2.5rem + env(safe-area-inset-bottom, 0px)); row-gap: 2.5rem; }
+  .footer-col-title { font-size: 1rem; }
+  .footer-links a, .footer-consent { font-size: .88rem; }
+  .footer-social { margin-bottom: 1.8rem; }
+  .fs-sub { font-size: .8rem; }
+  .fs-input { font-size: .85rem; }
+  .fs-btn { font-size: .72rem; min-height: 40px; }
+  .footer-bottom { padding-block: 1.5rem; }
+}
+
+@media (max-width: 720px) {
+  /* 功能页容器 */
+  .pv-bar { padding: calc(env(safe-area-inset-top, 0px) + .6rem) 16px .6rem; }
+  .pv-back, .pv-cart { min-height: 40px; display: inline-flex; align-items: center; }
+  .pv-page { padding: 2rem 18px calc(4rem + env(safe-area-inset-bottom, 0px)); }
+  .pv-head h1, .pv-page > h1 { font-size: clamp(1.8rem, 7.6vw, 2.4rem); line-height: 1.18; }
+  .pv-lede { font-size: .92rem; }
+
+  /* 列表筛选 */
+  .pv-toolbar { gap: .9rem; padding: 1rem 0; }
+  .pv-search { flex: 1 1 100%; min-width: 0; }
+  .pv-sort { width: 100%; }
+  .pv-sort label { width: 100%; justify-content: space-between; }
+  .pv-sort select { min-width: 0; flex: 1; text-align: right; }
+  .pv-fbar { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .fp-group { min-width: 0; }
+  .fp-trigger { width: 100%; min-height: 44px; justify-content: space-between; padding: .5rem .7rem; font-size: .62rem; }
+  .fp-val { max-width: calc(100% - 52px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fp-panel { left: 0; right: 0; min-width: 0; width: 100%; max-height: min(320px, 60dvh); }
+  .pv-pill { min-height: 36px; }
+  .pv-grid { gap: 1rem; }
+
+  /* 产品详情 */
+  .pd-grid { grid-template-columns: minmax(0, 1fr); }
+  .pd-media, .pd-info { min-width: 0; }
+  .pd-spec div { grid-template-columns: 88px 1fr; gap: .7rem; }
+  .pd-thumbs { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .pd-thumbs::-webkit-scrollbar { display: none; }
+  .pd-thumb { flex: 0 0 64px; width: 64px; height: 64px; }
+  .pd-actions { align-items: stretch; }
+  .pd-actions .pd-qty, .pd-actions .pv-btn { flex: 1 1 auto; }
+  .pd-qty button, .pv-qty button { width: 42px; }
+  .pd-qty input, .pv-qty input { width: 48px; }
+
+  /* 购物车：五列改为两行，避免数量控件被挤进 24px 轨道 */
+  .pv-cart-row {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-areas: "img detail remove" "img qty price";
+    gap: .5rem .8rem;
+    align-items: center;
+  }
+  .pv-cart-img { grid-area: img; width: 72px; height: 84px; align-self: start; }
+  .pv-cart-detail { grid-area: detail; min-width: 0; }
+  .pv-cart-detail strong, .pv-cart-detail span { display: block; overflow-wrap: anywhere; }
+  .pv-cart-remove { grid-area: remove; align-self: start; width: 40px; height: 40px; display: grid; place-items: center; }
+  .pv-qty { grid-area: qty; justify-self: start; margin-top: .25rem; }
+  .pv-cart-price { grid-area: price; text-align: right; min-width: 0; }
+  .pv-cart-foot { text-align: left; }
+  .pv-cart-actions { flex-direction: column; }
+  .pv-cart-actions .pv-btn { width: 100%; }
+
+  /* 表单 */
+  .pv-form-grid { grid-template-columns: 1fr; gap: 1.2rem; }
+  .pv-form input, .pv-form textarea { min-height: 44px; }
+  .pv-auth-tabs button { min-height: 44px; }
+
+  /* 文章 / 关于 / 信息页 */
+  .pv-article-hero { aspect-ratio: 16/10; }
+  .pv-article-text, .pv-about-text, .pv-info-content { font-size: .94rem; line-height: 1.8; }
+  .pv-stats { gap: .6rem; margin-top: 3rem; }
+  .pv-stats strong { font-size: 1.3rem; }
+  .pv-stats span { font-size: .62rem; }
+  .pv-order { grid-template-columns: 1fr auto; }
+
+  /* 灯箱：保留详情按钮并上移缩略图 */
+  .pz-lb { padding: 1rem; }
+  .pz-lb-info { display: block; bottom: .5rem; left: 50%; transform: translateX(-50%); max-width: 92vw; text-align: center; }
+  .pz-lb-info h3, .pz-lb-info p { display: none; }
+  #lbDetail { position: static; min-height: 44px; }
+  .pz-lb-thumbs { bottom: 4.2rem; }
+  .pz-lb-close { top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; }
+
+  /* 弹窗与提示 */
+  .pz-auth-dialog { padding: 1.6rem; }
+  .ck-dialog { padding: 20px 18px 18px; }
+  .ckd-cat { padding: 12px 6px 14px; }
+  .ckd-btn { min-height: 44px; padding: 0 10px; }
+  .inq-dialog { padding: 1.5rem; }
+  .inq-close { width: 40px; height: 40px; display: grid; place-items: center; top: .5rem; right: .5rem; }
+  .commerce-toast { left: 20px; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+}
+
+@media (max-width: 600px) {
+  .footer-brand { padding-inline: 18px; }
+  .fs-form { flex-direction: column; align-items: stretch; gap: .8rem; }
+  .fs-btn { align-self: flex-start; }
+  .hero-lede { font-size: .9rem; }
+  .pz-jhome-actions { gap: .6rem; }
+  .pv-page { padding-inline: 16px; }
+  .pv-fbar { grid-template-columns: 1fr; }
+  .pv-cart-row { grid-template-columns: 64px minmax(0, 1fr) auto; }
+  .pv-cart-img { width: 64px; height: 76px; }
+  .pd-spec div { grid-template-columns: 1fr; gap: .2rem; }
+  .pv-order { grid-template-columns: 1fr; }
+  .pv-order div:last-child { grid-column: 1; }
+}
+
+/* ============ 触控与输入细节：窄屏补充 ============ */
+@media (max-width: 919px) {
+  /* 搜索面板保留热门词，改为横向胶囊 */
+  .nsp-left { display: block; }
+  .nsp-label { margin-bottom: .5rem; }
+  .nsp-links { display: flex; flex-wrap: nowrap; gap: .5rem; margin-top: 0; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .nsp-links::-webkit-scrollbar { display: none; }
+  .nsp-links a { flex: 0 0 auto; padding: .42rem .75rem; border: 1px solid var(--color-line); border-radius: 999px; font-size: .78rem; }
+  .nsp-arrows button { width: 44px; height: 44px; }
+  .fp-opt { min-height: 44px; }
+}
+
+@media (max-width: 720px) {
+  .pd-qty button, .pv-qty button { width: 44px; }
+  .pv-cart-remove { width: 44px; height: 44px; }
+  .inq-close { width: 44px; height: 44px; }
+  .inq-dialog h2, .inq-dialog .pv-eyebrow { padding-right: 2.4rem; }
+  .pv-info-grid { grid-template-columns: 1fr; }
+
+  /* 灯箱：详情按钮、圆点、缩略图三层不重叠且可点击 */
+  .pz-lb-dots { bottom: 3.4rem; }
+  .pz-lb-dots i { width: 8px; height: 8px; padding: 18px; background-clip: content-box; box-sizing: content-box; }
+  .pz-lb-thumbs { bottom: 6.4rem; }
+}
+
+@media (max-width: 600px) {
+  /* 避免 iOS Safari 聚焦输入框时自动放大页面 */
+  input, textarea, select { font-size: 16px !important; }
+  .pv-brand { white-space: normal; font-size: .78rem; line-height: 1.15; text-align: center; }
+  .pv-brand em { letter-spacing: .08em; }
+  .fp-panel { position: static; width: 100%; min-width: 0; max-height: min(60dvh, 320px); margin-top: .4rem; box-shadow: none; border-radius: 8px; }
+}

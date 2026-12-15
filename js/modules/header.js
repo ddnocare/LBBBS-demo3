@@ -6,15 +6,25 @@ export function initHeader() {
   const header = $('#siteHeader'), toggle = $('#navToggle'), nav = $('#primaryNav'), backdrop = $('#navBackdrop');
 
   /* 移动抽屉 */
+  const syncSubToggle = li => {
+    const b = li.querySelector('.mobile-subnav-toggle');
+    if (!b) return;
+    const open = li.classList.contains('open');
+    const label = b.querySelector('span');
+    if (label) label.textContent = open ? '−' : '+';
+    b.setAttribute('aria-expanded', String(open));
+  };
   const closeMenu = () => {
     toggle?.classList.remove('open'); nav?.classList.remove('open');
     if (backdrop) { backdrop.classList.remove('show'); setTimeout(() => backdrop.hidden = true, 300); }
     document.body.classList.remove('nav-open');
     $$('.has-submenu.open').forEach(li => li.classList.remove('open'));
+    $$('.has-submenu').forEach(syncSubToggle);
     if (window.__pzCloseMega) window.__pzCloseMega();
     toggle?.setAttribute('aria-label', t('menuOpen'));
   };
   const openMenu = () => {
+    header.classList.remove('home-nav-hidden');
     toggle?.classList.add('open'); nav?.classList.add('open');
     if (backdrop) { backdrop.hidden = false; requestAnimationFrame(() => backdrop.classList.add('show')); }
     document.body.classList.add('nav-open');
@@ -27,6 +37,7 @@ export function initHeader() {
   const setOpen = (li, open) => {
     li.classList.toggle('open', open);
     li.querySelector(':scope > a')?.setAttribute('aria-expanded', String(open));
+    syncSubToggle(li);
     if (open) {
       $$('.has-submenu.open').forEach(x => { if (x !== li) setOpen(x, false); });
       if (window.__pzCloseSearch) window.__pzCloseSearch();
@@ -56,7 +67,8 @@ export function initHeader() {
     b.className = 'mobile-subnav-toggle'; b.type = 'button';
     b.innerHTML = '<span>+</span>';
     b.setAttribute('aria-label', t('Expand submenu'));
-    b.addEventListener('click', e => { e.stopPropagation(); setOpen(li, !li.classList.contains('open')); b.querySelector('span').textContent = li.classList.contains('open') ? '−' : '+'; });
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', e => { e.stopPropagation(); setOpen(li, !li.classList.contains('open')); });
     li.appendChild(b);
   };
   $$('.has-submenu').forEach(li => {
@@ -83,6 +95,8 @@ export function initHeader() {
     activate('');
   });
 
+  // 手机端点子链接后收起抽屉，避免遮住落地页
+  delegate(nav, 'click', '.submenu a', closeMenu);
   on(document, 'click', e => { if (!e.target.closest('.has-submenu')) window.__pzCloseMega(); });
 
   /* 滚动状态：实心化 / 自动隐藏 / --mega-gap */
